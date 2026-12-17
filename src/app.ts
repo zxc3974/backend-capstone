@@ -1,3 +1,5 @@
+import swaggerUi from "swagger-ui-express";
+import { openapi } from "./openapi.js";
 import { authenticate } from "./api/v1/middleware/authentication.js";
 import commentRoutes from "./api/v1/routes/commentRoutes.js";
 import postRoutes from "./api/v1/routes/postRoutes.js";
@@ -8,6 +10,8 @@ import express from "express";
 const app = express();
 
 app.use(express.json());
+app.get("/openapi.json", (_req, res) => res.json(openapi));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapi, { swaggerOptions: { validatorUrl: null } }));
 
 app.get("/api/v1/health", (req, res) => {
   res.json({ status: "ok" });
