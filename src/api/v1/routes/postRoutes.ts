@@ -1,0 +1,11 @@
+import { Router } from "express";
+import * as controller from "../controllers/postController.js";
+import { validateBody } from "../middleware/validation.js";
+import { validateId } from "../validations/common.js";
+import { postSchema } from "../validations/postValidation.js";
+
+const router = Router();
+validateId(router);
+router.post("/", validateBody(postSchema), controller.createPost);
+
+export default router;
