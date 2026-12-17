@@ -1,24 +1,27 @@
 {
-  "name": "coding-challenge-2",
+  "name": "backend-capstone",
   "version": "1.0.0",
-  "description": "",
+  "description": "REST API for managing posts, categories and comments",
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "index.js",
+  "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/server.js"
   },
-"dependencies": {
-  "express": "^5.2.1"
-},
-"devDependencies": {
-  "@types/express": "^5.0.6",
-  "@types/node": "^26.6.4",
-  "tsx": "^4.23.15",
-  "typescript": "^7.0.2"
-}
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.2.1",
+    "firebase-admin": "^14.7.0",
+    "joi": "^18.3.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
 }
