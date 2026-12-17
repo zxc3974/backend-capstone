@@ -77,3 +77,16 @@ Tests build the project, then run Jest and Supertest with mocked Firebase depend
 - `src/config/firebaseConfig.ts` initializes Firestore. Collections are named `categories`, `posts` and `comments`.
 
 Designed for a small course project. Category and comment lists are unpaginated. Public comment lists read parent posts to enforce visibility. Large comment threads may exceed Firestore transaction limits during cascading deletion. Verify real credentials, indexes and permissions in the target project before deploying.
+
+## Bruno integration tests
+
+The [Bruno collection](bruno/bruno.json) exercises all 16 endpoints with 38 ordered requests. It makes real writes. Use a dedicated development project, with the service account file configured above and two enabled accounts. The account `admin@example.com` needs the boolean admin claim. The account `user@example.com` must have no admin access.
+
+1. Run `npm run bruno:serve` from the project root with Node 24. This builds the app, refreshes test credentials and starts the API. Keep this terminal running. The command reads proxy settings from the root .env if present. Use port 3000 or change baseUrl in [collection.bru](bruno/collection.bru) to match your local port.
+2. In Bruno choose **Open Collection** and select the **bruno** directory containing bruno.json. The collection reads its own .env automatically. No environment selection is required.
+3. Use **Run Collection** once, in sequence from 01 to 38. Disable concurrent execution. Later requests use runtime IDs captured by the create requests. Successful runs remove the temporary documents. An interrupted run can leave test records behind. Check the responses for the IDs before removing any leftover records.
+4. To refresh expired credentials while the server is running, run `npm run bruno:auth` in a second terminal, then reopen the collection. For CLI use, run `npx --yes @usebruno/cli@4.4.0 run --bail` inside the bruno directory.
+
+The local helper signs custom tokens for the two existing accounts using the service account, exchanges them for Firebase ID tokens and verifies their roles. It does not test password sign-in. It discovers the Web API key from a single registered Firebase web app. If discovery is unavailable, set FIREBASE_WEB_API_KEY in the root .env. Only run the helper on a trusted development machine.
+
+Keep both .env files and the service account private. The generated bruno/.env contains short-lived bearer tokens. Never share that file, zip the whole working directory or send authenticated requests to an untrusted base URL.

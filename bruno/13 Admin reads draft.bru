@@ -1,0 +1,24 @@
+meta {
+  name: Admin reads draft
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/posts/{{postId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{process.env.ADMIN_TOKEN}}
+}
+
+tests {
+  test("Admin reads draft (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.success).to.equal(true);
+    const data = res.body.data;
+    expect(data.status).to.equal("draft");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Delete category
+  type: http
+  seq: 37
+}
+
+delete {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{process.env.ADMIN_TOKEN}}
+}
+
+tests {
+  test("Delete category (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Delete post and cascade
+  type: http
+  seq: 34
+}
+
+delete {
+  url: {{baseUrl}}/posts/{{postId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{process.env.ADMIN_TOKEN}}
+}
+
+tests {
+  test("Delete post and cascade (204)", function () {
+    expect(res.status).to.equal(204);
+  });
+}

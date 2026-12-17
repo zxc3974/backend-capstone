@@ -1,0 +1,30 @@
+meta {
+  name: Update category
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{process.env.ADMIN_TOKEN}}
+}
+
+body:json {
+  {
+    "name": "Bruno updated"
+  }
+}
+
+tests {
+  test("Update category (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.success).to.equal(true);
+    const data = res.body.data;
+    expect(data.name).to.equal("Bruno updated");
+  });
+}

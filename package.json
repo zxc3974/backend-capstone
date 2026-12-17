@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "npm run build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+    "test": "npm run build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "bruno:auth": "node --env-file=.env --use-env-proxy scripts/bruno-auth.mjs",
+    "bruno:serve": "npm run build && npm run bruno:auth && node --env-file=.env --use-env-proxy dist/server.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
