@@ -1,3 +1,5 @@
+import type { Actor } from "../middleware/authentication.js";
+import { requireCommentOwner } from "../services/commentService.js";
 import { Timestamp, type Transaction } from "firebase-admin/firestore";
 import { db } from "../../../config/firebaseConfig.js";
 import type { Comment, CommentInput } from "../models/commentModel.js";
@@ -47,22 +49,18 @@ export const commentRepository = {
     });
   },
 
-  async change(id: string, actor: { uid: string; admin: boolean }, content?: string) {
+  async change(id: string, actor: Actor, action: { type: "delete" } | { type: "edit"; content: string }) {
     const ref = comments.doc(id);
     return db.runTransaction(async tx => {
       const doc = await tx.get(ref);
       if (!doc.exists) throw new ApiError(404, "COMMENT_NOT_FOUND", "Comment not found");
-      if (!actor.admin) {
-        await requirePublished(tx, doc.get("postId"));
-        if (actor.uid !== doc.get("authorId")) {
-          throw new ApiError(403, "FORBIDDEN", "Only the author or an administrator can change this comment");
-        }
-      }
-      if (content === undefined) {
+      if (!actor.admin) await requirePublished(tx, doc.get("postId"));
+      requireCommentOwner(actor, doc.get("authorId"));
+      if (action.type === "delete") {
         tx.delete(ref);
         return null;
       }
-      const changes = { content, updatedAt: Timestamp.now() };
+      const changes = { content: action.content, updatedAt: Timestamp.now() };
       tx.update(ref, changes);
       return { ...doc.data(), ...changes, id } as Comment;
     });

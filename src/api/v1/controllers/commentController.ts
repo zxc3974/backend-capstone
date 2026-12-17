@@ -22,11 +22,13 @@ export const getComment: CommentHandler = async (req, res) => {
 };
 
 export const updateComment: CommentHandler = async (req, res) => {
-  const data = await commentRepository.change(req.params.id, res.locals.user, req.body.content);
+  const data = await commentRepository.change(req.params.id, res.locals.user, {
+    type: "edit", content: req.body.content,
+  });
   res.json({ success: true, data });
 };
 
 export const deleteComment: CommentHandler = async (req, res) => {
-  await commentRepository.change(req.params.id, res.locals.user);
+  await commentRepository.change(req.params.id, res.locals.user, { type: "delete" });
   res.sendStatus(204);
 };

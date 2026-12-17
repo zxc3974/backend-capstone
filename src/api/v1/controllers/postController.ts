@@ -1,3 +1,4 @@
+import { ApiError } from "../middleware/errorHandler.js";
 import { parseQuery } from "../validations/common.js";
 import { postQuery } from "../validations/postValidation.js";
 import { getPost } from "../services/postService.js";
@@ -26,7 +27,10 @@ export const deletePost: RequestHandler<{ id: string }> = async (req, res) => {
 
 export const listPosts: RequestHandler = async (req, res) => {
   const query = parseQuery(postQuery, req.query);
-  if (!res.locals.user?.admin) query.status = "published";
+  if (!res.locals.user?.admin) {
+    if (query.status === "draft") throw new ApiError(403, "FORBIDDEN", "Drafts require administrator access");
+    query.status = "published";
+  }
   const page = await postRepository.list(query);
   res.json({ success: true, ...page });
 };
