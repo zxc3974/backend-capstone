@@ -1,3 +1,4 @@
+import "./firebaseMock.js";
 import { jest } from "@jest/globals";
 import request from "supertest";
 
@@ -20,13 +21,13 @@ beforeEach(() => jest.resetAllMocks());
 
 test("creates a category with normalized fields", async () => {
   repo.create.mockResolvedValue(category);
-  await request(app).post(url).send({ name: " News " }).expect(201, { success: true, data: category });
+  await request(app).post(url).set("Authorization", "Bearer admin").send({ name: " News " }).expect(201, { success: true, data: category });
   expect(repo.create).toHaveBeenCalledWith(input);
 });
 
 test.each([{}, { name: " " }, { ...input, id: "custom" }, { name: "a".repeat(101) }])(
   "rejects invalid category %j", async body => {
-    await request(app).post(url).send(body).expect(400);
+    await request(app).post(url).set("Authorization", "Bearer admin").send(body).expect(400);
     expect(repo.create).not.toHaveBeenCalled();
   }
 );
@@ -49,14 +50,14 @@ test("rejects encoded path separators", async () => {
 
 test("updates a category", async () => {
   repo.update.mockResolvedValue(category);
-  await request(app).put(url + "/abc").send(input).expect(200, { success: true, data: category });
+  await request(app).put(url + "/abc").set("Authorization", "Bearer admin").send(input).expect(200, { success: true, data: category });
   expect(repo.update).toHaveBeenCalledWith("abc", input);
 });
 
 test.each([["get", "find"], ["put", "update"], ["delete", "remove"]])(
   "%s returns 404 for missing categories", async (method, operation) => {
     repo[operation].mockResolvedValue(null);
-    const req = request(app)[method](url + "/missing");
+    const req = request(app)[method](url + "/missing").set("Authorization", "Bearer admin");
     if (method === "put") req.send(input);
     const res = await req.expect(404);
     expect(res.body.error.code).toBe("CATEGORY_NOT_FOUND");
@@ -65,11 +66,11 @@ test.each([["get", "find"], ["put", "update"], ["delete", "remove"]])(
 
 test("deletes an unused category", async () => {
   repo.remove.mockResolvedValue("deleted");
-  await request(app).delete(url + "/abc").expect(204, "");
+  await request(app).delete(url + "/abc").set("Authorization", "Bearer admin").expect(204, "");
 });
 
 test("reports a conflict when posts reference a category", async () => {
   repo.remove.mockResolvedValue("in-use");
-  const res = await request(app).delete(url + "/abc").expect(409);
+  const res = await request(app).delete(url + "/abc").set("Authorization", "Bearer admin").expect(409);
   expect(res.body.error.code).toBe("CATEGORY_IN_USE");
 });

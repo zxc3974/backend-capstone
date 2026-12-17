@@ -1,3 +1,4 @@
+import "./firebaseMock.js";
 import { jest } from "@jest/globals";
 import request from "supertest";
 
@@ -52,7 +53,7 @@ test("post deletion also removes matching comments", async () => {
 
 test.each([{}, { content: " " }, { postId: "a/b", content: "test" }])(
   "rejects malformed comment %j", async body => {
-    await request(app).post(url).send(body).expect(400);
+    await request(app).post(url).set("Authorization", "Bearer admin").send(body).expect(400);
     expect(tx.create).not.toHaveBeenCalled();
   }
 );

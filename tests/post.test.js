@@ -1,3 +1,4 @@
+import "./firebaseMock.js";
 import { jest } from "@jest/globals";
 import request from "supertest";
 
@@ -41,7 +42,7 @@ test("reads a published post", async () => {
 
 test.each([{ title: "" }, { categoryId: "a/b" }, { status: "unknown" }, { authorId: "fake" }])(
   "rejects invalid post %j", async fields => {
-    await request(app).post(url).send({ ...input, ...fields }).expect(400);
+    await request(app).post(url).set("Authorization", "Bearer admin").send({ ...input, ...fields }).expect(400);
     expect(repo.create).not.toHaveBeenCalled();
   }
 );

@@ -1,3 +1,4 @@
+import { requireAdmin } from "../middleware/authorization.js";
 import { Router } from "express";
 import * as controller from "../controllers/categoryController.js";
 import { ApiError } from "../middleware/errorHandler.js";
@@ -14,8 +15,8 @@ router.param("id", (_req, _res, next, id) => {
 
 router.get("/", controller.listCategories);
 router.get("/:id", controller.getCategory);
-router.post("/", validateBody(categorySchema), controller.createCategory);
-router.put("/:id", validateBody(categorySchema), controller.updateCategory);
-router.delete("/:id", controller.deleteCategory);
+router.post("/", requireAdmin, validateBody(categorySchema), controller.createCategory);
+router.put("/:id", requireAdmin, validateBody(categorySchema), controller.updateCategory);
+router.delete("/:id", requireAdmin, controller.deleteCategory);
 
 export default router;
