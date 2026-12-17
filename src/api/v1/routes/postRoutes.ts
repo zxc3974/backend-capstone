@@ -8,5 +8,7 @@ const router = Router();
 validateId(router);
 router.get("/:id", controller.readPost);
 router.post("/", validateBody(postSchema), controller.createPost);
+router.put("/:id", validateBody(postSchema), controller.updatePost);
+router.delete("/:id", controller.deletePost);
 
 export default router;

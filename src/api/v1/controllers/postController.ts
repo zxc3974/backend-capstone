@@ -11,3 +11,13 @@ export const readPost: RequestHandler<{ id: string }> = async (req, res) => {
   const data = await getPost(req.params.id, res.locals.user?.admin === true);
   res.json({ success: true, data });
 };
+
+export const updatePost: RequestHandler<{ id: string }> = async (req, res) => {
+  const data = await postRepository.update(req.params.id, req.body);
+  res.json({ success: true, data });
+};
+
+export const deletePost: RequestHandler<{ id: string }> = async (req, res) => {
+  await postRepository.remove(req.params.id);
+  res.sendStatus(204);
+};
