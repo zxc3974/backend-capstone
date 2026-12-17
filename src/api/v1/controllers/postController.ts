@@ -1,3 +1,5 @@
+import { parseQuery } from "../validations/common.js";
+import { postQuery } from "../validations/postValidation.js";
 import { getPost } from "../services/postService.js";
 import type { RequestHandler } from "express";
 import { postRepository } from "../repositories/postRepository.js";
@@ -20,4 +22,11 @@ export const updatePost: RequestHandler<{ id: string }> = async (req, res) => {
 export const deletePost: RequestHandler<{ id: string }> = async (req, res) => {
   await postRepository.remove(req.params.id);
   res.sendStatus(204);
+};
+
+export const listPosts: RequestHandler = async (req, res) => {
+  const query = parseQuery(postQuery, req.query);
+  if (!res.locals.user?.admin) query.status = "published";
+  const page = await postRepository.list(query);
+  res.json({ success: true, ...page });
 };

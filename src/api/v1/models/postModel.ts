@@ -13,3 +13,10 @@ export interface Post extends PostInput {
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
+
+export interface PostQuery {
+  limit: number;
+  cursor?: string;
+  categoryId?: string;
+  status?: PostInput["status"];
+}

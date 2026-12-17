@@ -1,6 +1,6 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { FieldPath, type Query, Timestamp } from "firebase-admin/firestore";
 import { db } from "../../../config/firebaseConfig.js";
-import type { Post, PostInput } from "../models/postModel.js";
+import type { PostQuery, Post, PostInput } from "../models/postModel.js";
 import { ApiError } from "../middleware/errorHandler.js";
 
 const posts = db.collection("posts");
@@ -45,5 +45,16 @@ export const postRepository = {
       if (!(await tx.get(ref)).exists) throw new ApiError(404, "POST_NOT_FOUND", "Post not found");
       tx.delete(ref);
     });
+  },
+
+  async list({ limit, cursor, categoryId, status }: PostQuery) {
+    let query: Query = posts;
+    if (status) query = query.where("status", "==", status);
+    if (categoryId) query = query.where("categoryId", "==", categoryId);
+    query = query.orderBy(FieldPath.documentId());
+    if (cursor) query = query.startAfter(cursor);
+    const { docs } = await query.limit(limit + 1).get();
+    const data = docs.slice(0, limit).map(doc => ({ ...doc.data(), id: doc.id } as Post));
+    return { data, nextCursor: docs.length > limit ? docs[limit - 1].id : null };
   },
 };
