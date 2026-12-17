@@ -57,3 +57,28 @@ test.each([{}, { content: " " }, { postId: "a/b", content: "test" }])(
     expect(tx.create).not.toHaveBeenCalled();
   }
 );
+
+test("signed-in user can comment on a published post", async () => {
+  tx.get.mockResolvedValue(published);
+  const res = await request(app).post(url).set("Authorization", "Bearer user")
+    .send({ postId: "p", content: "Hello" }).expect(201);
+  expect(res.body.data.authorId).toBe("user");
+});
+
+test.each(["put", "delete"])("cannot %s another user's comment", async method => {
+  tx.get.mockResolvedValueOnce(comment).mockResolvedValueOnce(published);
+  await request(app)[method](url + "/c").set("Authorization", "Bearer other")
+    .send({ content: "changed" }).expect(403);
+  expect(tx.update).not.toHaveBeenCalled();
+  expect(tx.delete).not.toHaveBeenCalled();
+});
+
+test.each(["admin", "user"])("%s can edit and delete the comment", async actor => {
+  tx.get.mockImplementation(async ref => ref.name === "posts" ? published : comment);
+  const header = "Bearer " + actor;
+  const res = await request(app).put(url + "/c").set("Authorization", header)
+    .send({ content: "updated" }).expect(200);
+  expect(res.body.data.content).toBe("updated");
+  await request(app).delete(url + "/c").set("Authorization", header).expect(204);
+  expect(tx.delete).toHaveBeenCalledWith({ name: "comments", id: "c" });
+});

@@ -46,3 +46,41 @@ test.each([{ title: "" }, { categoryId: "a/b" }, { status: "unknown" }, { author
     expect(repo.create).not.toHaveBeenCalled();
   }
 );
+
+test.each(["Basic abc", "Bearer invalid"])("rejects invalid credentials %s", async header => {
+  await request(app).get(url).set("Authorization", header).expect(401);
+});
+
+test.each(["posts", "categories", "comments"])("anonymous users cannot create %s", async resource => {
+  await request(app).post("/api/v1/" + resource).send({}).expect(401);
+});
+
+test.each(["posts", "categories"])("normal users cannot delete %s", async resource => {
+  await request(app).delete("/api/v1/" + resource + "/abc").set("Authorization", "Bearer user").expect(403);
+});
+
+test("only admins can filter drafts", async () => {
+  await request(app).get(url + "?status=draft").expect(403);
+  repo.list.mockResolvedValue({ data: [], nextCursor: null });
+  await request(app).get(url + "?status=draft").set("Authorization", "Bearer admin").expect(200);
+  expect(repo.list).toHaveBeenCalledWith({ status: "draft", limit: 10 });
+});
+
+test("admin can read a draft", async () => {
+  repo.find.mockResolvedValue({ status: "draft" });
+  await request(app).get(url + "/p").set("Authorization", "Bearer admin").expect(200);
+});
+
+test("new posts default to draft and derive author from token", async () => {
+  repo.create.mockResolvedValue({ id: "p" });
+  await request(app).post(url).set("Authorization", "Bearer admin").send(input).expect(201);
+  expect(repo.create).toHaveBeenCalledWith({ ...input, status: "draft" }, "admin");
+});
+
+test("admin can replace and delete a post", async () => {
+  repo.update.mockResolvedValue(input);
+  await request(app).put(url + "/p").set("Authorization", "Bearer admin").send(input).expect(200);
+  expect(repo.update).toHaveBeenCalledWith("p", { ...input, status: "draft" });
+  await request(app).delete(url + "/p").set("Authorization", "Bearer admin").expect(204);
+  expect(repo.remove).toHaveBeenCalledWith("p");
+});
