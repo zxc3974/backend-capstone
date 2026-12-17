@@ -9,5 +9,7 @@ validateId(router);
 router.get("/", controller.listComments);
 router.get("/:id", controller.getComment);
 router.post("/", validateBody(createSchema), controller.createComment);
+router.put("/:id", validateBody(updateSchema), controller.updateComment);
+router.delete("/:id", controller.deleteComment);
 
 export default router;

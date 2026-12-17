@@ -20,3 +20,13 @@ export const getComment: CommentHandler = async (req, res) => {
   const data = await commentRepository.find(req.params.id, res.locals.user?.admin === true);
   res.json({ success: true, data });
 };
+
+export const updateComment: CommentHandler = async (req, res) => {
+  const data = await commentRepository.change(req.params.id, res.locals.user, req.body.content);
+  res.json({ success: true, data });
+};
+
+export const deleteComment: CommentHandler = async (req, res) => {
+  await commentRepository.change(req.params.id, res.locals.user);
+  res.sendStatus(204);
+};

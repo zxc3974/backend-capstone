@@ -43,6 +43,8 @@ export const postRepository = {
     const ref = posts.doc(id);
     await db.runTransaction(async tx => {
       if (!(await tx.get(ref)).exists) throw new ApiError(404, "POST_NOT_FOUND", "Post not found");
+      const comments = await tx.get(db.collection("comments").where("postId", "==", id));
+      for (const comment of comments.docs) tx.delete(comment.ref);
       tx.delete(ref);
     });
   },

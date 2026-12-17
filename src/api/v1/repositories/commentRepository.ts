@@ -46,4 +46,25 @@ export const commentRepository = {
       return data.filter(item => visible.has(item.postId));
     });
   },
+
+  async change(id: string, actor: { uid: string; admin: boolean }, content?: string) {
+    const ref = comments.doc(id);
+    return db.runTransaction(async tx => {
+      const doc = await tx.get(ref);
+      if (!doc.exists) throw new ApiError(404, "COMMENT_NOT_FOUND", "Comment not found");
+      if (!actor.admin) {
+        await requirePublished(tx, doc.get("postId"));
+        if (actor.uid !== doc.get("authorId")) {
+          throw new ApiError(403, "FORBIDDEN", "Only the author or an administrator can change this comment");
+        }
+      }
+      if (content === undefined) {
+        tx.delete(ref);
+        return null;
+      }
+      const changes = { content, updatedAt: Timestamp.now() };
+      tx.update(ref, changes);
+      return { ...doc.data(), ...changes, id } as Comment;
+    });
+  },
 };
