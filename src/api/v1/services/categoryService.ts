@@ -1,3 +1,4 @@
+import type { CategoryInput } from "../models/categoryModel.js";
 import { ApiError } from "../middleware/errorHandler.js";
 import { categoryRepository } from "../repositories/categoryRepository.js";
 
@@ -11,5 +12,15 @@ export const categoryService = {
   list: categoryRepository.list,
   async get(id: string) {
     return requireCategory(await categoryRepository.find(id));
+  },
+
+  async update(id: string, input: CategoryInput) {
+    return requireCategory(await categoryRepository.update(id, input));
+  },
+  async remove(id: string) {
+    const result = requireCategory(await categoryRepository.remove(id));
+    if (result === "in-use") {
+      throw new ApiError(409, "CATEGORY_IN_USE", "Reassign posts before deleting this category");
+    }
   },
 };

@@ -15,5 +15,7 @@ router.param("id", (_req, _res, next, id) => {
 router.get("/", controller.listCategories);
 router.get("/:id", controller.getCategory);
 router.post("/", validateBody(categorySchema), controller.createCategory);
+router.put("/:id", validateBody(categorySchema), controller.updateCategory);
+router.delete("/:id", controller.deleteCategory);
 
 export default router;

@@ -22,4 +22,26 @@ export const categoryRepository = {
     const doc = await categories.doc(id).get();
     return doc.exists ? { ...doc.data(), id } as Category : null;
   },
+
+  async update(id: string, input: CategoryInput): Promise<Category | null> {
+    const ref = categories.doc(id);
+    return db.runTransaction(async tx => {
+      const doc = await tx.get(ref);
+      if (!doc.exists) return null;
+      const changes = { ...input, updatedAt: Timestamp.now() };
+      tx.update(ref, changes);
+      return { id, ...changes, createdAt: doc.get("createdAt") };
+    });
+  },
+
+  async remove(id: string) {
+    const ref = categories.doc(id);
+    return db.runTransaction(async tx => {
+      if (!(await tx.get(ref)).exists) return null;
+      const posts = db.collection("posts").where("categoryId", "==", id).limit(1);
+      if (!(await tx.get(posts)).empty) return "in-use";
+      tx.delete(ref);
+      return "deleted";
+    });
+  },
 };
