@@ -1,3 +1,4 @@
+import postRoutes from "./api/v1/routes/postRoutes.js";
 import categoryRoutes from "./api/v1/routes/categoryRoutes.js";
 import { errorHandler, notFound } from "./api/v1/middleware/errorHandler.js";
 import express from "express";
@@ -11,6 +12,7 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/posts", postRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -6,6 +6,7 @@ import { postSchema } from "../validations/postValidation.js";
 
 const router = Router();
 validateId(router);
+router.get("/:id", controller.readPost);
 router.post("/", validateBody(postSchema), controller.createPost);
 
 export default router;
