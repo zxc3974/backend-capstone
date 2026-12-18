@@ -1,0 +1,24 @@
+meta {
+  name: List post comments
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/comments?postId={{postId}}
+  body: none
+  auth: none
+}
+
+params:query {
+  postId: {{postId}}
+}
+
+tests {
+  test("List post comments (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.success).to.equal(true);
+    const data = res.body.data;
+    expect(data.map(item => item.id)).to.include(bru.getVar("commentId"));
+  });
+}
