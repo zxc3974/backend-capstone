@@ -1,11 +1,11 @@
 meta {
-  name: Create draft
+  name: Create category
   type: http
-  seq: 11
+  seq: 2
 }
 
 post {
-  url: {{baseUrl}}/posts
+  url: {{baseUrl}}/categories
   body: json
   auth: bearer
 }
@@ -16,24 +16,22 @@ auth:bearer {
 
 body:json {
   {
-    "categoryId": "{{categoryId}}",
-    "title": "Bruno integration test",
-    "content": "Temporary test post"
+    "name": "Bruno temporary category"
   }
 }
 
 script:post-response {
   if (res.status === 201 && res.body.data?.id) {
-    bru.setVar("postId", res.body.data.id);
+    bru.setVar("categoryId", res.body.data.id);
   }
 }
 
 tests {
-  test("Create draft (201)", function () {
+  test("Create category (201)", function () {
     expect(res.status).to.equal(201);
     expect(res.body.success).to.equal(true);
     const data = res.body.data;
     expect(data.id).to.be.a("string").and.not.empty;
-    expect(data.status).to.equal("draft");
+    expect(data.name).to.equal("Bruno temporary category");
   });
 }
